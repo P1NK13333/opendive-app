@@ -28,9 +28,9 @@ Speech recognition (Whisper) and spoken replies always run on your computer.
 
 ## Install
 
-Download the installer for your system from the [releases page](https://github.com/P1NK13333/opendive-app/releases/latest).
+Download OpenDive for Windows or Ubuntu from the [releases page](https://github.com/P1NK13333/opendive-app/releases/latest).
 
-**macOS:** open `OpenDive-<version>-macOS-arm64.dmg` (Apple Silicon) or `-x86_64.dmg` (Intel) and drag OpenDive onto Applications. The first time, double-click OpenDive and close the warning that it can't be opened, because this copy isn't notarized by Apple. Then go to System Settings → Privacy & Security, scroll down, click **Open Anyway** next to OpenDive, and confirm. You only need to do this once. (Since macOS 15, right-click → Open no longer skips this warning.) OpenDive lives in the menu bar, with no Dock icon and no terminal. When macOS asks, allow **Screen Recording**, **Accessibility**, **Input Monitoring** and **Microphone** in System Settings → Privacy & Security, then quit OpenDive from its menu-bar icon and open it again.
+**macOS:** there is no Mac download on the releases page yet. Until there is, you can [build the app yourself](#building-the-installers) on your Mac. Then open `OpenDive-<version>-macOS-arm64.dmg` (Apple Silicon) or `-x86_64.dmg` (Intel) and drag OpenDive onto Applications. The first time, double-click OpenDive and close the warning that it can't be opened, because this copy isn't notarized by Apple. Then go to System Settings → Privacy & Security, scroll down, click **Open Anyway** next to OpenDive, and confirm. You only need to do this once. (Since macOS 15, right-click → Open no longer skips this warning.) OpenDive lives in the menu bar, with no Dock icon and no terminal. When macOS asks, allow **Screen Recording**, **Accessibility**, **Input Monitoring** and **Microphone** in System Settings → Privacy & Security, then quit OpenDive from its menu-bar icon and open it again.
 
 **Windows 10/11:** run `OpenDive-<version>-Windows-Setup.exe`. If SmartScreen says "Windows protected your PC", click **More info → Run anyway**, because the installer isn't code-signed. The installer needs no admin rights. It adds OpenDive to the Start menu, can optionally create a desktop icon and start OpenDive at sign-in, and puts an uninstaller under Settings → Apps.
 
