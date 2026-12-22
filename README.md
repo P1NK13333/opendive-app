@@ -34,10 +34,17 @@ Download the installer for your system from the [releases page](https://github.c
 
 **Windows 10/11:** run `OpenDive-<version>-Windows-Setup.exe`. If SmartScreen says "Windows protected your PC", click **More info → Run anyway**, because the installer isn't code-signed. The installer needs no admin rights. It adds OpenDive to the Start menu, can optionally create a desktop icon and start OpenDive at sign-in, and puts an uninstaller under Settings → Apps.
 
+**Windows, without installing (portable):** unzip `OpenDive-<version>-Windows-Portable.zip` to any folder you can write to, such as a USB stick, and double-click `OpenDive.exe` in it. Don't start it from inside the zip. SmartScreen can show the same warning, and may do so again on each new PC.
+- **Everything travels with the folder.** Settings, what it learned and the log are in its `Data` folder. **That includes your Claude key, as plain text: anyone who gets the folder or the stick can use it.** If you lose it, delete the key in the Claude Console.
+- A local model has to run on the PC you're using. Claude only needs internet.
+- It doesn't start at sign-in. Larger speech models you choose in Settings are downloaded to the PC, not to the folder; the built-in one is in the folder.
+- Quit the installed OpenDive first if the PC has one, or both will listen.
+- To update, unzip the new version somewhere else and move your `Data` folder into it. To remove it, quit OpenDive and delete the folder.
+
 **Ubuntu 22.04 and newer (including 26.04):** run `sudo apt install ./opendive_<version>_amd64.deb` in the folder you downloaded it to. OpenDive then appears in the app grid, and `sudo apt remove opendive` uninstalls it.
 On Wayland (the default, and the only choice on Ubuntu 25.10 and 26.04), Ubuntu asks once whether OpenDive may share your screen and use your mouse and keyboard ("Remote desktop"). Allow it, and keep any "remember" option on, so it doesn't ask again. On Ubuntu 25.04 and newer it also asks to register the hotkey (Ctrl+Alt+Space to summon, Ctrl+Alt+Esc to stop, changeable in Settings › Keyboard). On older versions, use the wake word, the tray icon or the Stop button instead. In an Xorg session it works like on Windows, with no prompts.
 
-On first launch, a welcome screen asks which brain to use, and optionally for a Claude key and your favorite apps. Settings, memory and logs live in `~/Library/Application Support/OpenDive` on Mac and `%APPDATA%\OpenDive` on Windows and `~/.config/OpenDive` on Linux.
+On first launch, a welcome screen asks which brain to use, and optionally for a Claude key and your favorite apps. Settings, memory and logs live in `~/Library/Application Support/OpenDive` on Mac and `%APPDATA%\OpenDive` on Windows and `~/.config/OpenDive` on Linux. The portable version uses its own `Data` folder.
 
 ## Connect your brain
 Everyone uses their own Claude account or local model; OpenDive comes with neither. Choose it in the welcome screen or in **⚙ Settings → Brain**. `auto` uses Claude when credentials are set, and the local model otherwise.
@@ -169,7 +176,7 @@ iPadOS doesn't let any app tap or type inside other apps, so OpenDive can't driv
 2. Scan the QR code with the iPad camera, or type the link into Safari. Then use Share → **Add to Home Screen** so it opens like an app.
 3. Tap the 🎤 on the iPad keyboard to dictate, or type. Your computer does the work and the iPad shows its screen live. **Tap the live screen to click there.** Stop, New conversation and Yes/No confirmations work from the iPad too.
 
-The link contains a secret token, and anyone on your Wi-Fi who has it can control the computer. Only use it on networks you trust, and turn it off when you don't need it. To get a new token, delete `remote_token` from the settings file (macOS: `~/Library/Application Support/OpenDive/settings.json`, Windows: `%APPDATA%\OpenDive\settings.json`). Traffic is plain HTTP on your local network.
+The link contains a secret token, and anyone on your Wi-Fi who has it can control the computer. Only use it on networks you trust, and turn it off when you don't need it. To get a new token, delete `remote_token` from the settings file (macOS: `~/Library/Application Support/OpenDive/settings.json`, Windows: `%APPDATA%\OpenDive\settings.json`, portable: `Data\settings.json`). Traffic is plain HTTP on your local network.
 
 ## Zen mode
 Zen mode keeps your computer awake: the screen stays on and it doesn't lock or go to sleep. Twice a minute OpenDive moves the mouse one pixel and straight back, so you don't see it move. It leaves the mouse alone while you're moving it or while OpenDive is clicking or typing.
@@ -229,7 +236,7 @@ Open them with ⚙ on the bar or from the menu-bar icon.
 | Think ahead, act while I'm still talking | See [Thinking ahead](#thinking-ahead) and [Acting live](#acting-live) |
 | Speak replies aloud | Reads its answers to you |
 | Guide only | It points and explains, but never clicks or types |
-| Start when I log in, pause when I move the mouse | On or off |
+| Start when I log in, pause when I move the mouse | On or off. The portable version can't start at login |
 | Password managers, also hide these apps | See [Privacy and safety](#privacy-and-safety) |
 | Screenshot size | Larger shows the model more detail but is slower and costs more |
 | Favorite apps | See [Favorite apps](#favorite-apps) |
@@ -262,7 +269,7 @@ On Ubuntu, the model opens apps and clicks buttons by looking at the screen.
 - It isn't an image generator: drawings are pen lines.
 
 ## Building the installers
-- **On GitHub, when you ask for it:** open the [installers page](https://github.com/P1NK13333/opendive-app/actions/workflows/installers.yml), press **Run workflow** and pick one system, or all of them. It runs the tests, builds the installer, starts the finished app with `--selftest`, and puts the installer on the [release](https://github.com/P1NK13333/opendive-app/releases) for the current version, replacing an older build of the same version. Pushes and pull requests only run the tests.
+- **On GitHub, when you ask for it:** open the [installers page](https://github.com/P1NK13333/opendive-app/actions/workflows/installers.yml), press **Run workflow** and pick one system, or all of them. It runs the tests, builds the installer, starts the finished app with `--selftest`, and puts the installer (for Windows also the portable zip) on the [release](https://github.com/P1NK13333/opendive-app/releases) for the current version, replacing an older build of the same version. Started from another branch than `main`, it builds and tests but publishes nothing. Pushes and pull requests only run the tests.
 - **On your own machines:** `scripts/build_mac.sh` on a Mac, or `scripts\build_windows.bat` on a Windows PC with [Inno Setup 6](https://jrsoftware.org/isinfo.php) installed. On Ubuntu: `pyinstaller --noconfirm opendive.spec && packaging/linux/make_deb.sh`.
 - **Optional signing:** set `CODESIGN_IDENTITY` (a Developer ID certificate) and `NOTARY_PROFILE` before `packaging/macos/make_dmg.sh` to remove the "Open Anyway" step on Mac. Windows can be signed with `signtool` after building. Neither is needed for personal use.
 - The version number lives in `opendive/__init__.py`.

@@ -1,6 +1,7 @@
 name: installers
 # Runs only when someone presses "Run workflow", and builds only the chosen system.
 # The installer goes onto the release for the version in opendive/__init__.py.
+# Started from another branch than the default one, it only builds and tests.
 on:
   workflow_dispatch:
     inputs:
@@ -43,6 +44,7 @@ jobs:
           ./dist/OpenDive.app/Contents/MacOS/OpenDive --selftest
       - run: packaging/macos/make_dmg.sh
       - name: Add the installer to the release
+        if: github.ref_name == github.event.repository.default_branch
         shell: bash
         env: { GH_TOKEN: "${{ github.token }}" }
         run: scripts/publish_installer.sh dist/*.dmg
@@ -75,10 +77,25 @@ jobs:
           $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
           if (-not $iscc) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
           & $iscc "/DAppVersion=$v" packaging\windows\OpenDive.iss
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          python packaging\windows\make_portable.py dist\OpenDive "dist\OpenDive-$v-Windows-Portable.zip"
+      - name: Smoke test of the portable version (it must keep its files in its own folder)
+        shell: pwsh
+        run: |
+          $dir = "$env:RUNNER_TEMP\stick"
+          Expand-Archive (Get-Item dist\*-Windows-Portable.zip).FullName $dir
+          $env:APPDATA = "$env:RUNNER_TEMP\appdata"
+          New-Item -ItemType Directory $env:APPDATA | Out-Null
+          $p = Start-Process "$dir\OpenDive\OpenDive.exe" -ArgumentList "--selftest" -Wait -PassThru
+          Get-Content "$dir\OpenDive\Data\opendive.log" -ErrorAction SilentlyContinue
+          if ($p.ExitCode -ne 0) { exit 1 }
+          if (-not (Test-Path "$dir\OpenDive\Data\opendive.log")) { Write-Error "No Data folder"; exit 1 }
+          if (Test-Path "$env:APPDATA\OpenDive") { Write-Error "Wrote to the PC's own settings"; exit 1 }
       - name: Add the installer to the release
+        if: github.ref_name == github.event.repository.default_branch
         shell: bash
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: scripts/publish_installer.sh dist/*Setup.exe
+        run: scripts/publish_installer.sh dist/*Setup.exe dist/*Portable.zip
 
   linux:
     needs: test
@@ -105,6 +122,7 @@ jobs:
           sudo apt-get install -y ./dist/opendive_*.deb
           xvfb-run -a opendive --selftest || { cat ~/.config/OpenDive/opendive.log; exit 1; }
       - name: Add the installer to the release
+        if: github.ref_name == github.event.repository.default_branch
         shell: bash
         env: { GH_TOKEN: "${{ github.token }}" }
         run: scripts/publish_installer.sh dist/*.deb

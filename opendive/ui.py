@@ -536,12 +536,14 @@ class SettingsDialog(QDialog):
         self.guide.setChecked(settings.guide_only)
         form.addRow("", self.guide)
         from . import autostart
+        from .config import is_portable
         self.login = QCheckBox("Start OpenDive when I log in")
         try:
             self.login.setChecked(autostart.is_enabled())
         except Exception:
             self.login.setEnabled(False)
         form.addRow("", self.login)
+        self.login.setHidden(is_portable())     # it may be on a USB stick, and this is about the PC
         self.pause = QCheckBox("Pause when I move the mouse")
         self.pause.setChecked(settings.pause_when_user_moves)
         form.addRow("", self.pause)
@@ -602,6 +604,7 @@ class SettingsDialog(QDialog):
             self.local_model.setCurrentText(cur)
 
     def apply(self):
+        from .config import is_portable
         s = self.s
         s.backend = self.backend.currentText()
         s.anthropic_api_key = self.key.text().strip()
@@ -628,7 +631,7 @@ class SettingsDialog(QDialog):
         s.guide_only = self.guide.isChecked()
         s.pause_when_user_moves = self.pause.isChecked()
         s.screenshot_max_edge = self.edge.value()
-        if self.login.isEnabled():
+        if self.login.isEnabled() and not is_portable():
             from . import autostart
             try:
                 if self.login.isChecked() != autostart.is_enabled():
@@ -780,9 +783,17 @@ class WelcomeDialog(QDialog):
         self.key.setEchoMode(QLineEdit.Password)
         self.key.setPlaceholderText("Claude API key (or leave empty if you used `ant auth login`)")
         form.addRow("Claude key", self.key)
+        from .config import is_portable
         self.login = QCheckBox("Start OpenDive when I log in")
         self.login.setChecked(True)
         form.addRow("", self.login)
+        self.login.setHidden(is_portable())
+        if is_portable():
+            note = QLabel("This is the portable version. Your key and everything else is saved in the "
+                          "<b>Data</b> folder next to OpenDive, as plain text. Anyone who gets that folder "
+                          "can use your key.")
+            note.setWordWrap(True)
+            form.addRow("", note)
         lay.addLayout(form)
 
         if sys.platform == "darwin":
@@ -812,6 +823,9 @@ class WelcomeDialog(QDialog):
         self.s.anthropic_api_key = self.key.text().strip()
         self.s.first_run_done = True
         self.s.save()
+        from .config import is_portable
+        if is_portable():
+            return
         from . import autostart
         try:
             autostart.set_enabled(self.login.isChecked())

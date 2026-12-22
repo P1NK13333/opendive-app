@@ -1136,6 +1136,14 @@ def selftest() -> int:
 
 
 def main():
+    from .config import portable_problem
+    problem = portable_problem()
+    if problem:
+        # there's nowhere to write a log either, so tell the user directly
+        if "--selftest" not in sys.argv:
+            import ctypes
+            ctypes.windll.user32.MessageBoxW(None, problem, "OpenDive", 0x10)
+        sys.exit(1)
     _setup_logging()
     if "--selftest" in sys.argv:
         sys.exit(selftest())

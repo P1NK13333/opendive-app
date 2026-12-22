@@ -10,7 +10,31 @@ from pathlib import Path
 APP_NAME = "OpenDive"
 
 
+def is_portable() -> bool:
+    """The portable Windows version: a portable.txt next to OpenDive.exe marks it."""
+    return (sys.platform == "win32" and bool(getattr(sys, "frozen", False))
+            and (Path(sys.executable).parent / "portable.txt").exists())
+
+
+def portable_problem() -> str:
+    """Why the portable version can't keep its files in its own folder ("" = it can)."""
+    if not is_portable():
+        return ""
+    try:
+        probe = config_dir() / "write-test.tmp"
+        probe.write_text("", encoding="utf-8")
+        probe.unlink()
+    except OSError:
+        return (f"OpenDive can't save its settings in {Path(sys.executable).parent}. "
+                "Unzip it to a folder or USB stick you can write to, and start it from there.")
+    return ""
+
+
 def config_dir() -> Path:
+    if is_portable():
+        d = Path(sys.executable).parent / "Data"
+        d.mkdir(exist_ok=True)
+        return d
     if sys.platform == "win32":
         base = Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming"))
     elif sys.platform == "darwin":
